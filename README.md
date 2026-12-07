@@ -4,6 +4,8 @@ Windows command-line tool and .NET library for managing Hyper-V through the [Hyp
 
 The single [hvcmd project](hvcmd/hvcmd.csproj) builds the `hvcmd` executable and supplies the API packaged as [LTRData.HyperV](https://www.nuget.org/packages/LTRData.HyperV). The C# namespace is `LTR.HyperV`.
 
+Development guidance: [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [BUILD.md](BUILD.md), [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Requirements
 
 - Windows is required for both the CLI and library, including when managing a remote host. The platform-neutral framework names do not imply Linux or macOS support.
@@ -29,7 +31,7 @@ dotnet .\Debug\net10.0\hvcmd.dll LIST
 
 The project targets `net45`, `net8.0`, `net9.0`, `net10.0`, `netstandard2.0` and `netstandard2.1`, with a `System.Management` package dependency. Select a runnable .NET target for the CLI; .NET Standard provides library compatibility targets.
 
-Outputs go under `Debug/<framework>/` or `Release/<framework>/`. Release builds also generate NuGet packages; `LocalNuGetPath` controls the package output directory. A full multi-target build requires the corresponding framework reference assemblies.
+Outputs go under `Debug/<framework>/` or `Release/<framework>/`. Release builds also generate NuGet packages; `LocalNuGetPath` controls the package output directory. A full multi-target build requires the corresponding framework reference assemblies. See [BUILD.md](BUILD.md) for build and validation details.
 
 ## Command-line usage
 
@@ -106,4 +108,4 @@ Pass `@"\\hyperv-host"` to select another host.
 | [HyperVCommands.cs](hvcmd/HyperVCommands.cs) | Argument-oriented command handlers used by the CLI. |
 | [Management/ROOT/virtualization/v2](hvcmd/Management/ROOT/virtualization/v2) | Typed wrappers for Hyper-V WMI classes. The separate `Management/Unused` sources are excluded from compilation. |
 
-Operations returning `uint` expose provider result codes; asynchronous job failures raise `JobFailedException`. A cancellation token can stop waiting for a job; it does not roll back the operation or request cancellation of the underlying Hyper-V job.
+Operations returning `uint` expose provider result codes. `HyperVTasks.CompleteJob` waits for a started job with a job path and throws `JobFailedException` if the observed job state is not completed. A cancellation token can stop waiting for a job; it does not roll back the operation or request cancellation of the underlying Hyper-V job. Task-returning methods can still perform synchronous WMI calls. Multi-step operations may leave partial changes on the host if a later step fails. See [ARCHITECTURE.md](ARCHITECTURE.md) for the management model.
