@@ -27,7 +27,7 @@ dotnet build HyperV.slnx -c Debug
 
 The single-target build gives a fast initial check; the solution build covers all declared targets. Restore may still resolve multiple targets. Record any target that could not be built rather than changing the project's compatibility matrix to work around missing reference assemblies.
 
-Shared settings in [Directory.Build.props](Directory.Build.props) direct outputs to Debug/<framework>/ or Release/<framework>/ relative to the repository root, use the latest C# language version, generate XML documentation and disable analyzer execution during normal builds. Existing warning suppressions include 1591 and 0618. Do not expand suppressions to hide new warnings. Package ID is LTRData.HyperV; release builds enable package generation with symbols in snupkg format. To exercise package creation locally without publishing:
+Shared settings in [Directory.Build.props](Directory.Build.props) direct outputs to Debug/<framework>/ or Release/<framework>/ relative to the repository root, use the latest C# language version, generate XML documentation and disable analyzer execution during normal builds. Existing warning suppressions include 1591 and 0618. Do not expand suppressions to hide new warnings. Package ID is LTRData.HyperV; package metadata declares the MIT license using `PackageLicenseExpression` (see [LICENSE](LICENSE)). Release builds enable package generation with symbols in snupkg format. To exercise package creation locally without publishing:
 
 ```powershell
 dotnet build hvcmd/hvcmd.csproj -c Release -p:LocalNuGetPath="$PWD\artifacts\nuget"

@@ -109,3 +109,7 @@ Pass `@"\\hyperv-host"` to select another host.
 | [Management/ROOT/virtualization/v2](hvcmd/Management/ROOT/virtualization/v2) | Typed wrappers for Hyper-V WMI classes. The separate `Management/Unused` sources are excluded from compilation. |
 
 Operations returning `uint` expose provider result codes. `HyperVTasks.CompleteJob` waits for a started job with a job path and throws `JobFailedException` if the observed job state is not completed. A cancellation token can stop waiting for a job; it does not roll back the operation or request cancellation of the underlying Hyper-V job. Task-returning methods can still perform synchronous WMI calls. Multi-step operations may leave partial changes on the host if a later step fails. See [ARCHITECTURE.md](ARCHITECTURE.md) for the management model.
+
+## License
+
+HyperV is distributed under the [MIT License](LICENSE). Third-party dependencies remain subject to their own license terms.
