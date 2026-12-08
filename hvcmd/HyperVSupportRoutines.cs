@@ -217,6 +217,16 @@ public static class HyperVSupportRoutines
         return wmiObjCollection.FirstOrDefault();
     }
 
+    /// <summary>
+    /// Gets the Hyper-V snapshot service on the host that owns the virtual machine.
+    /// </summary>
+    /// <param name="machine">The virtual machine whose host to query.</param>
+    /// <returns>The snapshot service, or null if the host does not expose it.</returns>
+    public static VirtualSystemSnapshotService? GetVMSnapshotService(this ComputerSystem machine) =>
+        GetServiceObject(machine.Scope, VirtualSystemSnapshotService.CreatedClassName) is { } service
+            ? new VirtualSystemSnapshotService(service)
+            : null;
+
     public static void ListControllers(this ComputerSystem machine)
     {
         var vmName = machine.Name;

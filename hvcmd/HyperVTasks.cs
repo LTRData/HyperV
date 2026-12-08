@@ -94,6 +94,82 @@ public static class HyperVTasks
         return await CompleteJob(result, jobPath, jobProgress, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Requests a snapshot of the virtual machine and waits for any provider job.
+    /// </summary>
+    /// <param name="machine">The virtual machine to snapshot.</param>
+    /// <param name="jobProgress">An optional callback for provider job progress.</param>
+    /// <param name="cancellationToken">A token that cancels the wait for the provider job.</param>
+    /// <param name="snapshotSettings">The embedded WMI snapshot settings, or an empty string for defaults.</param>
+    /// <param name="snapshotType">The WMI snapshot type. The default value of 2 requests a full snapshot.</param>
+    /// <returns>
+    /// The provider result code and the materialized snapshot settings. The snapshot is null if
+    /// the request did not complete successfully or the provider did not identify a resulting snapshot.
+    /// The caller owns the returned snapshot and should dispose it.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">The host does not expose a snapshot service.</exception>
+    /// <exception cref="JobFailedException">The provider job did not complete successfully.</exception>
+    /// <remarks>The WMI request is synchronous. Cancelling the wait leaves the provider job running.</remarks>
+    public static async Task<(uint ResultCode, VirtualSystemSettingData? Snapshot)> CreateSnapshotAsync(
+        this ComputerSystem machine,
+        Func<ConcreteJob, CancellationToken, Task>? jobProgress,
+        CancellationToken cancellationToken,
+        string snapshotSettings = "",
+        ushort snapshotType = 2)
+    {
+        using var service = machine.GetVMSnapshotService()
+            ?? throw new InvalidOperationException("Cannot access the virtual system snapshot service.");
+
+        var scope = machine.Scope;
+        ManagementPath? snapshotPath = null;
+        var result = service.CreateSnapshot(machine.Path, ref snapshotPath, snapshotSettings, snapshotType, out var jobPath);
+        result = await CompleteJob(scope, result, jobPath, jobProgress, cancellationToken).ConfigureAwait(false);
+
+        VirtualSystemSettingData? snapshot = null;
+        if ((ReturnCode)result == ReturnCode.Completed)
+        {
+            if (snapshotPath == null && jobPath != null)
+            {
+                snapshotPath = GetCreatedSnapshotPath(scope, jobPath);
+            }
+
+            if (snapshotPath != null)
+            {
+                snapshot = new VirtualSystemSettingData(scope, snapshotPath);
+                snapshot.LateBoundObject.Refresh();
+            }
+        }
+
+        return (result, snapshot);
+    }
+
+    private static ManagementPath? GetCreatedSnapshotPath(ManagementScope scope, ManagementPath jobPath)
+    {
+        const ushort createEffect = 5;
+
+        using var job = new ManagementObject(scope, jobPath, null);
+        using var relationships = job.GetRelationships("Msvm_AffectedJobElement", relationshipQualifier: null,
+            thisRole: "AffectingElement", classDefinitionsOnly: false, options: null);
+
+        foreach (var relationship in relationships.OfType<ManagementObject>())
+        {
+            using (relationship)
+            {
+                if (relationship["ElementEffects"] is ushort[] effects && effects.Contains(createEffect)
+                    && relationship["AffectedElement"] is string affectedElement && affectedElement.Length != 0)
+                {
+                    var path = new ManagementPath(affectedElement);
+                    if (path.ClassName.Equals(VirtualSystemSettingData.CreatedClassName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return path;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
     public static async Task<ComputerSystem> CreateVM(ManagementScope? scope, string name, VMGeneration generation, string? configuration_version, long? memory_mb, int? vcpus, Func<ConcreteJob, CancellationToken, Task>? jobProgress, CancellationToken cancellationToken)
     {
         // Obtain controller for Hyper-V virtualization subsystem
@@ -592,14 +668,17 @@ public static class HyperVTasks
         return await CompleteJob(result, job, jobProgress, cancellationToken).ConfigureAwait(false);
     }
 
-    public static async Task<uint> CompleteJob(uint result, ManagementPath jobPath, Func<ConcreteJob, CancellationToken, Task>? progressCallback, CancellationToken cancellationToken)
+    public static Task<uint> CompleteJob(uint result, ManagementPath jobPath, Func<ConcreteJob, CancellationToken, Task>? progressCallback, CancellationToken cancellationToken) =>
+        CompleteJob(null, result, jobPath, progressCallback, cancellationToken);
+
+    private static async Task<uint> CompleteJob(ManagementScope? scope, uint result, ManagementPath? jobPath, Func<ConcreteJob, CancellationToken, Task>? progressCallback, CancellationToken cancellationToken)
     {
         if (jobPath == null || (ReturnCode)result != ReturnCode.Started)
         {
             return result;
         }
 
-        using var job = new ConcreteJob(jobPath);
+        using var job = new ConcreteJob(scope, jobPath);
 
         // Get storage job information.
         job.LateBoundObject.Refresh();

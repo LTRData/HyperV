@@ -1,24 +1,24 @@
-﻿namespace LTR.HyperV.Management.ROOT.virtualization.v2 {
-    using System;
-    using System.ComponentModel;
-    using System.Management;
-    using System.Collections;
-    using System.Globalization;
-    
-    
+﻿using System;
+using System.ComponentModel;
+using System.Management;
+using System.Collections;
+using System.Globalization;
+
+namespace LTR.HyperV.Management.ROOT.virtualization.v2 {
     // Funktionerna ShouldSerialize<PropertyName> är funktioner som används av Egenskapsgranskning i VS för att kontrollera om en viss egenskap måste serialiseras. Dessa funktioner läggs till för alla ValueType-egenskaper (egenskaper av typen Int32, BOOL m.fl. som inte kan anges till Null). Dessa funktioner använder funktionen Is<PropertyName>Null. Funktionerna används också vid implementering av TypeConverter när NULL-värde kontrolleras för egenskapen, så att ett tomt värde kan visas i Egenskapsgranskning om Dra och släpp används i Visual Studio.
     // Funktionerna Is<PropertyName>Null() används för att kontrollera om en egenskap är NULL.
     // Funktionerna Reset<PropertyName> läggs till för Read/Write-egenskaper som kan ha värdet NULL. Dessa funktioner används i Egenskapsgranskning i VS-designer för att ange en egenskap till NULL.
     // Varje egenskap som läggs till i klassen för WMI-egenskaper har angivna attribut som definierar dess beteende i Visual Studio-designer, och vilken TypeConverter som ska användas.
     // Konverteringsfunktionerna ToDateTime och ToDmtfDateTime för datum och tid läggs till för klassen så att DMTF-datum/tid kan konverteras till System.DateTime och tvärt om.
     // En EarlyBound-klass genererades för WMI-klassen.CIM_VirtualSystemSnapshotService
+    [System.CodeDom.Compiler.GeneratedCode("mgmtclassgen", "")]
     public class VirtualSystemSnapshotService : System.ComponentModel.Component {
         
         // En privat egenskap som ska innehålla WMI-namnområdet där klassen finns.
-        private static string CreatedWmiNamespace = "root\\virtualization\\v2";
+        public static string CreatedWmiNamespace = "root\\virtualization\\v2";
         
         // En privat egenskap som ska innehålla namnet på den WMI-klass som skapade den här klassen.
-        private static string CreatedClassName = "CIM_VirtualSystemSnapshotService";
+        public static string CreatedClassName = "Msvm_VirtualSystemSnapshotService";
         
         // En privat medlemsvariabel som ska innehålla ManagementScope som används i olika metoder.
         private static System.Management.ManagementScope statMgmtScope = null;
@@ -1280,7 +1280,7 @@
         }
         
         private static string ConstructPath(string keyCreationClassName, string keyName, string keySystemCreationClassName, string keySystemName) {
-            string strPath = "root\\virtualization\\v2:CIM_VirtualSystemSnapshotService";
+            string strPath = "root\\virtualization\\v2:" + CreatedClassName;
             strPath = string.Concat(strPath, string.Concat(".CreationClassName=", string.Concat("\"", string.Concat(keyCreationClassName, "\""))));
             strPath = string.Concat(strPath, string.Concat(",Name=", string.Concat("\"", string.Concat(keyName, "\""))));
             strPath = string.Concat(strPath, string.Concat(",SystemCreationClassName=", string.Concat("\"", string.Concat(keySystemCreationClassName, "\""))));
@@ -1328,7 +1328,7 @@
                 }
             }
             System.Management.ManagementPath pathObj = new System.Management.ManagementPath();
-            pathObj.ClassName = "CIM_VirtualSystemSnapshotService";
+            pathObj.ClassName = CreatedClassName;
             pathObj.NamespacePath = "root\\virtualization\\v2";
             System.Management.ManagementClass clsObject = new System.Management.ManagementClass(mgmtScope, pathObj, null);
             if ((enumOptions == null)) {
@@ -1356,7 +1356,7 @@
                     mgmtScope = statMgmtScope;
                 }
             }
-            System.Management.ManagementObjectSearcher ObjectSearcher = new System.Management.ManagementObjectSearcher(mgmtScope, new SelectQuery("CIM_VirtualSystemSnapshotService", condition, selectedProperties));
+            System.Management.ManagementObjectSearcher ObjectSearcher = new System.Management.ManagementObjectSearcher(mgmtScope, new SelectQuery(CreatedClassName, condition, selectedProperties));
             System.Management.EnumerationOptions enumOptions = new System.Management.EnumerationOptions();
             enumOptions.EnsureLocatable = true;
             ObjectSearcher.Options = enumOptions;
@@ -1401,20 +1401,33 @@
             }
         }
         
-        public uint CreateSnapshot(System.Management.ManagementPath AffectedSystem, ref System.Management.ManagementPath ResultingSnapshot, string SnapshotSettings, ushort SnapshotType, out System.Management.ManagementPath Job) {
+#nullable enable annotations
+        /// <summary>
+        /// Requests a snapshot of the specified virtual machine.
+        /// </summary>
+        /// <param name="AffectedSystem">The path of the virtual machine on this host.</param>
+        /// <param name="ResultingSnapshot">The snapshot path. Pass null when requesting a new snapshot.</param>
+        /// <param name="SnapshotSettings">The embedded snapshot settings, or an empty string for defaults.</param>
+        /// <param name="SnapshotType">The WMI snapshot type, such as 2 for a full snapshot.</param>
+        /// <param name="Job">The job path if the operation starts asynchronously.</param>
+        /// <returns>The WMI provider return code.</returns>
+        public uint CreateSnapshot(System.Management.ManagementPath AffectedSystem, ref System.Management.ManagementPath? ResultingSnapshot, string SnapshotSettings, ushort SnapshotType, out System.Management.ManagementPath? Job) {
             if ((isEmbedded == false)) {
-                System.Management.ManagementBaseObject inParams = null;
-                inParams = PrivateLateBoundObject.GetMethodParameters("CreateSnapshot");
-                inParams["AffectedSystem"] = ((System.Management.ManagementPath)(AffectedSystem)).Path;
-                inParams["ResultingSnapshot"] = ((System.Management.ManagementPath)(ResultingSnapshot)).Path;
-                inParams["SnapshotSettings"] = ((string)(SnapshotSettings));
-                inParams["SnapshotType"] = ((ushort)(SnapshotType));
-                System.Management.ManagementBaseObject outParams = PrivateLateBoundObject.InvokeMethod("CreateSnapshot", inParams, null);
-                Job = null;
-                if ((outParams.Properties["Job"] != null)) {
-                    Job = new System.Management.ManagementPath(outParams.Properties["Job"].ToString());
+                using var inParams = PrivateLateBoundObject.GetMethodParameters("CreateSnapshot");
+                inParams["AffectedSystem"] = AffectedSystem.Path;
+                if (ResultingSnapshot != null) {
+                    inParams["ResultingSnapshot"] = ResultingSnapshot.Path;
                 }
-                ResultingSnapshot = ((System.Management.ManagementPath)(outParams.Properties["ResultingSnapshot"].Value));
+                inParams["SnapshotSettings"] = SnapshotSettings;
+                inParams["SnapshotType"] = SnapshotType;
+
+                using var outParams = PrivateLateBoundObject.InvokeMethod("CreateSnapshot", inParams, null);
+                Job = outParams.Properties["Job"]?.Value is string jobPath && jobPath.Length != 0
+                    ? new System.Management.ManagementPath(jobPath)
+                    : null;
+                ResultingSnapshot = outParams.Properties["ResultingSnapshot"]?.Value is string snapshotPath && snapshotPath.Length != 0
+                    ? new System.Management.ManagementPath(snapshotPath)
+                    : null;
                 return System.Convert.ToUInt32(outParams.Properties["ReturnValue"].Value);
             }
             else {
@@ -1422,7 +1435,8 @@
                 return System.Convert.ToUInt32(0);
             }
         }
-        
+#nullable restore annotations
+
         public uint DestroySnapshot(System.Management.ManagementPath AffectedSnapshot, out System.Management.ManagementPath Job) {
             if ((isEmbedded == false)) {
                 System.Management.ManagementBaseObject inParams = null;

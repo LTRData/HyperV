@@ -4,14 +4,14 @@
   <PropertyGroup>
     <RootNamespace>LTR.HyperV</RootNamespace>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net45;net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
+    <TargetFrameworks>net45;net11.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
     <Deterministic>false</Deterministic>
     <Title>LTR.HyperV</Title>
     <Company>LTR Data</Company>
     <Product>LTR.HyperV</Product>
     <Copyright>Copyright © Olof Lagerkvist, LTR Data 2012-2026</Copyright>
-    <Version>2.0.5</Version>
-    <AssemblyVersion>2.0.*</AssemblyVersion>
+    <Version>2.1.0</Version>
+    <AssemblyVersion>$(Version)</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <PackageVersion>$(Version)</PackageVersion>
   </PropertyGroup>
@@ -25,6 +25,10 @@
   <ItemGroup>
     <PackageReference Include="System.Management" Version="5.*" Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netstandard2.0'))" />
     <PackageReference Include="System.Management" Version="*" Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'netstandard2.0'))" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net45'">
+    <PackageReference Include="System.ValueTuple" Version="4.5.0" />
   </ItemGroup>
 
 </Project>
