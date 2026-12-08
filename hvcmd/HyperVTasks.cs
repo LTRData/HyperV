@@ -115,14 +115,14 @@ public static class HyperVTasks
         Func<ConcreteJob, CancellationToken, Task>? jobProgress,
         CancellationToken cancellationToken,
         string snapshotSettings = "",
-        ushort snapshotType = 2)
+        VirtualSystemSettingData.UserSnapshotTypeValues snapshotType = VirtualSystemSettingData.UserSnapshotTypeValues.Disable)
     {
         using var service = machine.GetVMSnapshotService()
             ?? throw new InvalidOperationException("Cannot access the virtual system snapshot service.");
 
         var scope = machine.Scope;
         ManagementPath? snapshotPath = null;
-        var result = service.CreateSnapshot(machine.Path, ref snapshotPath, snapshotSettings, snapshotType, out var jobPath);
+        var result = service.CreateSnapshot(machine.Path, ref snapshotPath, snapshotSettings, (ushort)snapshotType, out var jobPath);
         result = await CompleteJob(scope, result, jobPath, jobProgress, cancellationToken).ConfigureAwait(false);
 
         VirtualSystemSettingData? snapshot = null;
