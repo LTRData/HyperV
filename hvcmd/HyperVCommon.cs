@@ -12,6 +12,19 @@ public enum VMGeneration
     G2 = 2
 }
 
+/// <summary>
+/// Specifies the scope of a snapshot requested through the Hyper-V WMI snapshot service.
+/// The VM's checkpoint policy is configured separately.
+/// </summary>
+public enum VMSnapshotType : ushort
+{
+    /// <summary>A full snapshot of the virtual machine.</summary>
+    Full = 2,
+
+    /// <summary>A snapshot of the virtual machine's disks.</summary>
+    Disk = 3
+}
+
 public static class ResourceType
 {
     public const ushort Other = 1;

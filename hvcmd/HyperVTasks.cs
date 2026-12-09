@@ -101,7 +101,10 @@ public static class HyperVTasks
     /// <param name="jobProgress">An optional callback for provider job progress.</param>
     /// <param name="cancellationToken">A token that cancels the wait for the provider job.</param>
     /// <param name="snapshotSettings">The embedded WMI snapshot settings, or an empty string for defaults.</param>
-    /// <param name="snapshotType">The WMI snapshot type. The default value of 2 requests a full snapshot.</param>
+    /// <param name="snapshotType">
+    /// The WMI snapshot scope, which defaults to <see cref="VMSnapshotType.Full"/>.
+    /// Configure Standard or Production checkpoints separately in the VM's settings.
+    /// </param>
     /// <returns>
     /// The provider result code and the materialized snapshot settings. The snapshot is null if
     /// the request did not complete successfully or the provider did not identify a resulting snapshot.
@@ -115,7 +118,7 @@ public static class HyperVTasks
         Func<ConcreteJob, CancellationToken, Task>? jobProgress,
         CancellationToken cancellationToken,
         string snapshotSettings = "",
-        VirtualSystemSettingData.UserSnapshotTypeValues snapshotType = VirtualSystemSettingData.UserSnapshotTypeValues.Disable)
+        VMSnapshotType snapshotType = VMSnapshotType.Full)
     {
         using var service = machine.GetVMSnapshotService()
             ?? throw new InvalidOperationException("Cannot access the virtual system snapshot service.");
