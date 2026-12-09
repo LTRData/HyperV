@@ -223,7 +223,10 @@ public static class HyperVSupportRoutines
     /// <param name="machine">The virtual machine whose host to query.</param>
     /// <returns>The snapshot service, or null if the host does not expose it.</returns>
     public static VirtualSystemSnapshotService? GetVMSnapshotService(this ComputerSystem machine) =>
-        GetServiceObject(machine.Scope, VirtualSystemSnapshotService.CreatedClassName) is { } service
+        GetVMSnapshotService(machine.Scope);
+
+    internal static VirtualSystemSnapshotService? GetVMSnapshotService(ManagementScope scope) =>
+        GetServiceObject(scope, VirtualSystemSnapshotService.CreatedClassName) is { } service
             ? new VirtualSystemSnapshotService(service)
             : null;
 

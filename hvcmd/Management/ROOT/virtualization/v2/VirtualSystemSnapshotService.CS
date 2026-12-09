@@ -1435,26 +1435,30 @@ namespace LTR.HyperV.Management.ROOT.virtualization.v2 {
                 return System.Convert.ToUInt32(0);
             }
         }
+
+        /// <summary>
+        /// Requests removal of the specified virtual machine snapshot.
+        /// </summary>
+        /// <param name="AffectedSnapshot">The WMI instance path of the snapshot.</param>
+        /// <param name="Job">The job path if the operation starts asynchronously.</param>
+        /// <returns>The WMI provider return code.</returns>
+        /// <exception cref="InvalidOperationException">The service object is embedded.</exception>
+        public uint DestroySnapshot(System.Management.ManagementPath AffectedSnapshot, out System.Management.ManagementPath? Job) {
+            if (isEmbedded) {
+                throw new InvalidOperationException("Cannot invoke DestroySnapshot on an embedded snapshot service.");
+            }
+
+            using var inParams = PrivateLateBoundObject.GetMethodParameters("DestroySnapshot");
+            inParams["AffectedSnapshot"] = AffectedSnapshot.Path;
+
+            using var outParams = PrivateLateBoundObject.InvokeMethod("DestroySnapshot", inParams, null);
+            Job = outParams.Properties["Job"]?.Value is string jobPath && jobPath.Length != 0
+                ? new System.Management.ManagementPath(jobPath)
+                : null;
+            return System.Convert.ToUInt32(outParams.Properties["ReturnValue"].Value);
+        }
 #nullable restore annotations
 
-        public uint DestroySnapshot(System.Management.ManagementPath AffectedSnapshot, out System.Management.ManagementPath Job) {
-            if ((isEmbedded == false)) {
-                System.Management.ManagementBaseObject inParams = null;
-                inParams = PrivateLateBoundObject.GetMethodParameters("DestroySnapshot");
-                inParams["AffectedSnapshot"] = ((System.Management.ManagementPath)(AffectedSnapshot)).Path;
-                System.Management.ManagementBaseObject outParams = PrivateLateBoundObject.InvokeMethod("DestroySnapshot", inParams, null);
-                Job = null;
-                if ((outParams.Properties["Job"] != null)) {
-                    Job = new System.Management.ManagementPath(outParams.Properties["Job"].ToString());
-                }
-                return System.Convert.ToUInt32(outParams.Properties["ReturnValue"].Value);
-            }
-            else {
-                Job = null;
-                return System.Convert.ToUInt32(0);
-            }
-        }
-        
         public uint RequestStateChange(ushort RequestedState, System.DateTime TimeoutPeriod, out System.Management.ManagementPath Job) {
             if ((isEmbedded == false)) {
                 System.Management.ManagementBaseObject inParams = null;

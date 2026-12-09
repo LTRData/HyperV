@@ -146,6 +146,37 @@ public static class HyperVTasks
         return (result, snapshot);
     }
 
+    /// <summary>
+    /// Requests removal of a virtual machine snapshot and waits for any provider job.
+    /// </summary>
+    /// <param name="snapshot">The checkpoint instance on the target Hyper-V host.</param>
+    /// <param name="jobProgress">An optional callback for provider job progress.</param>
+    /// <param name="cancellationToken">A token that cancels the wait for the provider job.</param>
+    /// <returns>The provider return code, or <see cref="ReturnCode.Completed"/> after a successful job.</returns>
+    /// <exception cref="ArgumentException">The snapshot has no WMI instance path or management scope.</exception>
+    /// <exception cref="InvalidOperationException">The host does not expose a snapshot service.</exception>
+    /// <exception cref="JobFailedException">The provider job did not complete successfully.</exception>
+    /// <remarks>
+    /// The WMI request is synchronous. Cancelling the wait leaves the provider job running.
+    /// Hyper-V may also remove snapshots that depend on the specified snapshot.
+    /// </remarks>
+    public static async Task<uint> DestroySnapshotAsync(
+        this VirtualSystemSettingData snapshot,
+        Func<ConcreteJob, CancellationToken, Task>? jobProgress,
+        CancellationToken cancellationToken)
+    {
+        if (snapshot.Scope is not { } scope || snapshot.Path is not { IsInstance: true } snapshotPath)
+        {
+            throw new ArgumentException("The snapshot must have a WMI instance path and management scope.", nameof(snapshot));
+        }
+
+        using var service = HyperVSupportRoutines.GetVMSnapshotService(scope)
+            ?? throw new InvalidOperationException("Cannot access the virtual system snapshot service.");
+
+        var result = service.DestroySnapshot(snapshotPath, out var jobPath);
+        return await CompleteJob(scope, result, jobPath, jobProgress, cancellationToken).ConfigureAwait(false);
+    }
+
     private static ManagementPath? GetCreatedSnapshotPath(ManagementScope scope, ManagementPath jobPath)
     {
         const ushort createEffect = 5;
