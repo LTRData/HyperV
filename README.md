@@ -16,7 +16,7 @@ Development guidance: [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Build
 
-Use the .NET 10 SDK for the current source tree. To build just the .NET 10 executable:
+Use a .NET SDK with `net11.0` targeting support for the current source tree. To build just the .NET 10 executable:
 
 ```sh
 dotnet build hvcmd/hvcmd.csproj -c Debug -f net10.0
@@ -29,7 +29,7 @@ dotnet .\Debug\net10.0\hvcmd.dll /?
 dotnet .\Debug\net10.0\hvcmd.dll LIST
 ```
 
-The project targets `net45`, `net8.0`, `net9.0`, `net10.0`, `netstandard2.0` and `netstandard2.1`, with a `System.Management` package dependency. Select a runnable .NET target for the CLI; .NET Standard provides library compatibility targets.
+The project targets `net45`, `net11.0`, `net10.0`, `netstandard2.0` and `netstandard2.1`, with a `System.Management` package dependency and an additional `System.ValueTuple` dependency for `net45`. Select a runnable .NET target for the CLI; .NET Standard provides library compatibility targets.
 
 Outputs go under `Debug/<framework>/` or `Release/<framework>/`. Release builds also generate NuGet packages; `LocalNuGetPath` controls the package output directory. A full multi-target build requires the corresponding framework reference assemblies. See [BUILD.md](BUILD.md) for build and validation details.
 

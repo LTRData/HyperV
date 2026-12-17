@@ -2,14 +2,14 @@
 
 ## Requirements and targets
 
-Use the .NET 10 SDK for the current source tree and its `HyperV.slnx` solution. Windows is required to exercise the WMI client; use Windows for reference build and runtime validation. For the .NET Framework target, make compatible reference assemblies available to the build. NuGet restore must be able to resolve System.Management and its dependencies.
+Use a .NET SDK with `net11.0` targeting support for the current source tree and its `HyperV.slnx` solution. Windows is required to exercise the WMI client; use Windows for reference build and runtime validation. For the .NET Framework target, make compatible reference assemblies available to the build. NuGet restore must be able to resolve System.Management and its dependencies, plus System.ValueTuple 4.5.0 for `net45`.
 
 The single [hvcmd project](hvcmd/hvcmd.csproj) declares these targets:
 
 | Target | Intended artifact |
 | --- | --- |
 | net45 | .NET Framework executable/API |
-| net8.0, net9.0, net10.0 | Modern .NET executable/API |
+| net11.0, net10.0 | Modern .NET executable/API |
 | netstandard2.0, netstandard2.1 | Library compatibility targets, not standalone CLI runtime targets |
 
 The project chooses System.Management 5.* for targets not compatible with netstandard2.0 and a floating version (*) for compatible targets. Inspect resolved versions when diagnosing restore or platform issues. The project excludes Management/Unused from compilation, embedded resources and None items. Do not add these sources back to make a build succeed.
@@ -37,7 +37,7 @@ Inspect the generated package's target-specific contents and dependencies when c
 
 ## Runtime validation
 
-There is no checked-in automated test project or CI workflow at the reviewed revision. A successful build does not verify WMI access or management behavior.
+There is no checked-in automated test project or build/test CI workflow at the reviewed revision. The [documentation-maintenance workflow](.github/workflows/docs-maintenance.md) audits documentation without running builds or tests. A successful build does not verify WMI access or management behavior.
 
 Start with CLI help, which returns before connecting to WMI:
 
